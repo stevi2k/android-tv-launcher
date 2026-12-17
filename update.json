@@ -1,7 +1,7 @@
 {
-  "versionCode": 260200,
-  "versionName": "26.2.0",
-  "apkUrl": "https://github.com/stevi2k/android-tv-launcher/releases/download/v26.2.0/android-tv-launcher-26.2.0.apk",
-  "sha256": "c526b5e5a48dd2b4995d9d8b9dd0277372b378d4578d730f392e44c8a401487a",
-  "changelog": "Running apps in Settings: see what's running right now and close apps that are running, like Spotify, Apple Music and YouTube. Closing stops the app completely; it starts again when you open it. Nothing is disabled or uninstalled."
+    "apkUrl": "https://github.com/stevi2k/android-tv-launcher/releases/download/v26.2.1/android-tv-launcher-26.2.1.apk",
+    "changelog": "Peak-RAM trims: hidden folder renders banners only for hidden apps, phone server frees banner bitmaps instead of holding copies, idle threads exit instead of staying resident, helper bitmaps recycled. Feels more responsive. No behavior or visual changes.",
+    "sha256": "6c74df55b2ffd2caef0d761f87b0cc81e49ca7b719000b9fb519f8110abc2ce3",
+    "versionCode": 260201,
+    "versionName": "26.2.1"
 }
