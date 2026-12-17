@@ -58,10 +58,18 @@ final class PhoneServer {
     // Bounded pool: the old unbounded queue let slow LAN connections pile
     // up indefinitely. Excess work runs on the accept thread instead, which
     // back-pressures new connections rather than queuing them forever.
-    private final ExecutorService pool = new java.util.concurrent.ThreadPoolExecutor(
-            3, 3, 60L, java.util.concurrent.TimeUnit.SECONDS,
-            new java.util.concurrent.ArrayBlockingQueue<>(16),
-            new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+    private final ExecutorService pool = newPool();
+
+    /** Same bounds as before; the core threads now also exit after 60 s idle,
+     *  where before the three of them stayed alive for as long as the service. */
+    private static ExecutorService newPool() {
+        java.util.concurrent.ThreadPoolExecutor p = new java.util.concurrent.ThreadPoolExecutor(
+                3, 3, 60L, java.util.concurrent.TimeUnit.SECONDS,
+                new java.util.concurrent.ArrayBlockingQueue<>(16),
+                new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+        p.allowCoreThreadTimeOut(true);
+        return p;
+    }
     private final SecureRandom rnd = new SecureRandom();
     private volatile ServerSocket server;
     private final KeyInjector keys;
@@ -982,8 +990,10 @@ final class PhoneServer {
         if (bmp == null) return null;
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         bmp.compress(Bitmap.CompressFormat.PNG, 100, bo);
-        bannerPng.put(pkg, bo.toByteArray());
-        return bo.toByteArray();
+        bmp.recycle();
+        byte[] png = bo.toByteArray();
+        bannerPng.put(pkg, png);
+        return png;
     }
 
     // ---------------------------------------------------------------- helpers

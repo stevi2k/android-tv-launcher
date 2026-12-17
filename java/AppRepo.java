@@ -283,6 +283,13 @@ final class AppRepo {
         return out;
     }
 
+    /** Renders banners for just these apps (same render as load()), so a caller that
+     *  needs only a few apps can list labels first and not render every app's banner. */
+    static void renderBanners(Context c, List<App> apps) {
+        PackageManager pm = c.getPackageManager();
+        for (App a : apps) render(pm, a);
+    }
+
     /** Renders one app's banner, for the phone server's /api/banner endpoint.
      *  The server no longer holds a rendered copy of every app to serve one. */
     static Bitmap bannerFor(Context c, String pkg) {
@@ -326,7 +333,9 @@ final class AppRepo {
                 banner.draw(cv);
             } else {
                 Drawable icon = ai.loadIcon(pm);
-                int tint = sample(drawableBitmap(icon, 24, 24));
+                Bitmap probe = drawableBitmap(icon, 24, 24);
+                int tint = sample(probe);
+                probe.recycle();
                 float[] hsv = new float[3];
                 Color.colorToHSV(tint, hsv);
                 hsv[1] = Math.min(hsv[1], 0.6f);
@@ -341,11 +350,15 @@ final class AppRepo {
             cv.drawColor(0xFF2C2C2E);
         }
         a.banner = b;
+            Bitmap small = null;
         try {
-            a.glow = vivid(sample(Bitmap.createScaledBitmap(b, 32, 18, true)));
+            small = Bitmap.createScaledBitmap(b, 32, 18, true);
+            a.glow = vivid(sample(small));
         } catch (Exception ignored) {
             a.glow = 0xFF2C2C2E;
-        }
+        } finally {
+                if (small != null && small != b) small.recycle();
+            }
     }
 
     /** Same app list as load(), but with labels only and no banners rendered.

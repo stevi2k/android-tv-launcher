@@ -69,11 +69,18 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
     private int COLS;
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService io = idleSingleThread();
     // Weather and follower counts used to share the app-loading thread, so
     // a slow network call (up to ~32 s with the IP lookup) delayed the
     // home screen itself. They now run on their own thread.
-    private final ExecutorService net = Executors.newSingleThreadExecutor();
+    private final ExecutorService net = idleSingleThread();
+
+    /** Same one-at-a-time, in-order behaviour as newSingleThreadExecutor(), but the
+     *  thread exits after 30 s idle instead of living as long as the activity. */
+    private static ExecutorService idleSingleThread() {
+        return new java.util.concurrent.ThreadPoolExecutor(0, 1, 30L, java.util.concurrent.TimeUnit.SECONDS,
+                new java.util.concurrent.LinkedBlockingQueue<>());
+    }
     private long lastWeatherAt;
     private long weatherIpFailedAt;
     private boolean homeBitmapsFreed;
@@ -1586,10 +1593,13 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
 
     private void refreshFolder() {
         io.execute(() -> {
-            List<AppRepo.App> all = AppRepo.allApps(getApplicationContext());
+            // Labels first, banners only for the hidden apps: allApps() used to
+            // render a banner for every launchable app just to keep a handful.
+            List<AppRepo.App> all = AppRepo.allAppsLabelsOnly(getApplicationContext());
             Set<String> hidden = AppRepo.hiddenPkgs(this, profileIdx);
             List<AppRepo.App> list = new ArrayList<>();
             for (AppRepo.App a : all) if (hidden.contains(a.pkg)) list.add(a);
+            AppRepo.renderBanners(getApplicationContext(), list);
             main.post(() -> {
                 folderAdapter.setApps(list);
                 folderEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
