@@ -1,7 +1,7 @@
 {
-    "apkUrl": "https://github.com/stevi2k/android-tv-launcher/releases/download/v26.2.1/android-tv-launcher-26.2.1.apk",
-    "changelog": "Peak-RAM trims: hidden folder renders banners only for hidden apps, phone server frees banner bitmaps instead of holding copies, idle threads exit instead of staying resident, helper bitmaps recycled. Feels more responsive. No behavior or visual changes.",
-    "sha256": "6c74df55b2ffd2caef0d761f87b0cc81e49ca7b719000b9fb519f8110abc2ce3",
-    "versionCode": 260201,
-    "versionName": "26.2.1"
+    "apkUrl": "https://github.com/stevi2k/android-tv-launcher/releases/download/v26.2.3/android-tv-launcher-26.2.3.apk",
+    "changelog": "LIVE overlay: when someone watches the TV live feed in Home Assistant, the performance HUD shows a color-cycling block and LIVE timer. The fast redraw keeps the capture flowing while playback is paused, so the feed freezes on the paused frame instead of looping.",
+    "sha256": "4b624c585e8093da76c51c9936fc25dee7bf74badbb9b4a89d743b42c9151420",
+    "versionCode": 260203,
+    "versionName": "26.2.3"
 }
