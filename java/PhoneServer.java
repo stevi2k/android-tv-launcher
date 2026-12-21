@@ -155,7 +155,7 @@ final class PhoneServer {
 
     /** Routes anyone on the network may call (pairing, the page itself); their bodies are tiny. */
     private static final Set<String> OPEN = new HashSet<>(java.util.Arrays.asList(
-            "/", "/index.html", "/wizard", "/wizard.html", "/icon.png", "/favicon.ico", "/api/pair", "/api/pair/status"));
+            "/", "/index.html", "/wizard", "/wizard.html", "/icon.png", "/favicon.ico", "/api/pair", "/api/pair/status", "/api/live"));
     private static final int MAX_OPEN_BODY = 4096;
 
     private final Map<String, Integer> ipInFlight = new HashMap<>();
@@ -310,6 +310,18 @@ final class PhoneServer {
                 return;
             case "/api/pair/status":
                 json(out, 200, pairStatus(param(r, "id"), r.ip));
+                return;
+            case "/api/live":
+                // Deliberately unauthenticated, like pairing: Home Assistant's eye
+                // card heartbeats this while someone watches the live feed, and it
+                // cannot hold a pairing token. It only toggles the on-TV LIVE
+                // overlay text, returns no data, controls nothing, and expires on
+                // its own 15 s after the last heartbeat, so the worst a LAN guest
+                // can do is flash a red dot. The IP-literal Host check above still
+                // applies, so web pages cannot reach it by hostname.
+                boolean on = "on".equals(param(r, "state"));
+                PhoneService.liveHeartbeat(on);
+                json(out, 200, ok().put("live", on));
                 return;
         }
         // State-changing endpoints require the token in the X-Token header, not
