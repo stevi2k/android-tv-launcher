@@ -1,7 +1,7 @@
 {
-    "apkUrl": "https://github.com/stevi2k/android-tv-launcher/releases/download/v26.2.3/android-tv-launcher-26.2.3.apk",
-    "changelog": "LIVE overlay: when someone watches the TV live feed in Home Assistant, the performance HUD shows a color-cycling block and LIVE timer. The fast redraw keeps the capture flowing while playback is paused, so the feed freezes on the paused frame instead of looping.",
-    "sha256": "4b624c585e8093da76c51c9936fc25dee7bf74badbb9b4a89d743b42c9151420",
-    "versionCode": 260203,
-    "versionName": "26.2.3"
+    "apkUrl": "https://github.com/stevi2k/android-tv-launcher/releases/download/v26.3.0/android-tv-launcher-26.3.0.apk",
+    "changelog": "Liquid Glass UI overhaul: blurred-wallpaper glass material with specular rims and focus glow across home, apps, folders, inputs, settings, startup wizard, and phone pages. Same lightweight core, no polling or background work added.",
+    "sha256": "2ac1ce2930a8f437bf4fa2dc76863e1603153a8a4a49d539a441c41a5dbc6ae6",
+    "versionCode": 260300,
+    "versionName": "26.3.0"
 }
