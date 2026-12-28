@@ -118,25 +118,6 @@
   #sheet .group button:first-child { border-top: 0; }
   #sheet .group button.red { color: var(--red); }
   #sheet .group button.bold { font-weight: 600; }
-
-  /* Liquid Glass (26.3.0): real backdrop blur on the phone, specular rim,
-     chromatic edge, depth shadow. Cards float over a deep ambient wash. */
-  :root { --bg:#05070b; --card:rgba(38,43,51,.55); --card2:rgba(58,64,76,.6);
-    --line:rgba(255,255,255,.16); }
-  body { background:
-    radial-gradient(120% 80% at 50% -10%, #1d2738 0%, #0b0e14 55%, #05070b 100%) fixed; }
-  .card,.btn,.chip,.app,.key,.url button,#kb,#sheet .group {
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
-    border: 1px solid rgba(255,255,255,.16);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.35),
-      inset 0 -1px 0 rgba(255,255,255,.08),
-      0 12px 32px rgba(0,0,0,.45);
-    border-radius: 20px;
-  }
-  .btn,.chip { border-radius: 999px; }
-  .btn:active,.chip:active,.key:active { transform: scale(.97);
-    transition: transform .12s ease; }
 </style>
 </head>
 <body>

@@ -19,7 +19,7 @@ import java.util.List;
 /** Banner tiles for the dock and the grid. Focus is driven by HomeActivity, never by Android focus. */
 final class TileAdapter extends RecyclerView.Adapter<TileAdapter.Holder> {
 
-    static final float FOCUS_SCALE = 1.10f;
+    static final float FOCUS_SCALE = 1.08f;
 
     final List<AppRepo.App> apps = new ArrayList<>();
     private final int cellW, cardW, cardH, labelSpace;
@@ -62,7 +62,7 @@ final class TileAdapter extends RecyclerView.Adapter<TileAdapter.Holder> {
         ImageView card = new ImageView(c);
         card.setId(R.id.card);
         card.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        final float radius = Ui.dp(c, Ui.R_CONTROL);
+        final float radius = Ui.dp(c, 14);
         card.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View v, Outline o) {
@@ -70,8 +70,7 @@ final class TileAdapter extends RecyclerView.Adapter<TileAdapter.Holder> {
             }
         });
         card.setClipToOutline(true);
-        // Liquid Glass edge over the banner: specular top, rim light, fringe.
-        card.setForeground(new LiquidGlass(radius, 0x00000000, false, false));
+        card.setForeground(Ui.rounded(0, radius, Math.max(1, Ui.dp(c, 1)), 0x1FFFFFFF));   // hairline edge for dark banners
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(cardW, cardH, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         root.addView(card, lp);
 
@@ -94,7 +93,6 @@ final class TileAdapter extends RecyclerView.Adapter<TileAdapter.Holder> {
         boolean f = pos == focused;
         h.card.setScaleX(f ? FOCUS_SCALE : 1f);
         h.card.setScaleY(f ? FOCUS_SCALE : 1f);
-        h.card.setElevation(f ? Ui.dp(h.card.getContext(), 18) : Ui.dp(h.card.getContext(), 4));
         h.label.setAlpha(f && labels ? 1f : 0f);
     }
 
@@ -117,9 +115,8 @@ final class TileAdapter extends RecyclerView.Adapter<TileAdapter.Holder> {
         if (!(vh instanceof Holder)) return;
         Holder h = (Holder) vh;
         float s = on ? FOCUS_SCALE : 1f;
-        h.card.animate().scaleX(s).scaleY(s).setDuration(240)
-                .setInterpolator(new DecelerateInterpolator(1.8f)).start();
-        h.card.setElevation(on ? Ui.dp(h.card.getContext(), 18) : Ui.dp(h.card.getContext(), 4));
+        h.card.animate().scaleX(s).scaleY(s).setDuration(220)
+                .setInterpolator(new DecelerateInterpolator(1.6f)).start();
         h.label.animate().alpha(on && labels ? 1f : 0f).setDuration(on ? 220 : 120).start();
     }
 }

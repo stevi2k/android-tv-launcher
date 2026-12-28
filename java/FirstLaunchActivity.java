@@ -108,7 +108,7 @@ public class FirstLaunchActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackground(Ui.screenBg());
+        root.setBackgroundColor(Color.BLACK);
         int pad = Ui.dp(this, 24);
         root.setPadding(pad, pad, pad, pad);
 
@@ -232,7 +232,7 @@ public class FirstLaunchActivity extends Activity {
         return super.dispatchKeyEvent(e);
     }
 
-    private android.graphics.drawable.Drawable cardBg(boolean selected) {
+    private GradientDrawable cardBg(boolean selected) {
         return Ui.glass(this, selected);
     }
 

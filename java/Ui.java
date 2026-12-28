@@ -56,54 +56,55 @@ final class Ui {
         return t;
     }
 
-    // ---- Liquid Glass design tokens (26.3.0) ----
-    // Spacing follows Steve's design spec scale (0,4,8,12,16,20,24,32,40,48,64,80)
-    // in TV units; radius: 16 controls, 24 cards, 32 sheets/panels, pills full.
-    static final int R_CONTROL = 16;
-    static final int R_CARD = 24;
-    static final int R_PANEL = 32;
-    static final int TINT_GLASS = 0x59262B33;      // cool dark glass over photos
-    static final int TINT_PANEL = 0xE61C1F26;      // near-opaque sheet glass
-    static final int TINT_ROW = 0x2EFFFFFF;        // unfocused settings row wash
-
-    /** Liquid Glass pill/control: tint gradient + specular band + rim light
-     *  + chromatic fringe (LiquidGlass). Selected = white glass, dark text,
-     *  readable from the couch over any wallpaper. */
-    static android.graphics.drawable.Drawable glass(Context c, boolean selected) {
-        return new LiquidGlass(dp(c, 26), TINT_GLASS, selected, false);
+    /** Liquid Glass, Lumen-style, without live blur: a translucent tint plus a
+     *  rim-light stroke, never a backdrop blur. Live blur on a TV GPU halves
+     *  the frame rate while focus moves; tint + rim reads as glass and costs
+     *  nothing per frame. Selected = white pill with dark text, as on tvOS. */
+    static GradientDrawable glass(Context c, boolean selected) {
+        GradientDrawable d = new GradientDrawable();
+        if (selected) {
+            d.setColor(0xFFFFFFFF);
+        } else {
+            d.setColor(0x55202020);
+        }
+        d.setCornerRadius(dp(c, 26));
+        d.setStroke(dp(c, 1), selected ? 0xFFFFFFFF : 0x33FFFFFF);
+        return d;
     }
 
-    /** Circular Liquid Glass tile, tvOS Control Center style. */
-    static android.graphics.drawable.Drawable glassCircle(Context c, boolean selected) {
-        return new LiquidGlass(0, 0xE62A2E36, selected, true);
+    /** Circular glass tile, for tvOS-style Control Center icons: an oval,
+     *  white when focused, dark glass otherwise, with a rim stroke. */
+    static android.graphics.drawable.GradientDrawable glassCircle(Context c, boolean selected) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d.setColor(selected ? 0xFFFFFFFF : 0xFF2A2A2A);
+        d.setStroke(dp(c, 1), selected ? 0xFFFFFFFF : 0x33FFFFFF);
+        return d;
     }
 
-    /** Near-opaque Liquid Glass sheet, so home does not bleed through. */
-    static android.graphics.drawable.Drawable opaquePanel(Context c) {
-        return new LiquidGlass(dp(c, R_PANEL), TINT_PANEL, false, false);
+    /** Opaque dark panel, so home does not bleed through Control Center. */
+    static android.graphics.drawable.GradientDrawable opaquePanel(Context c) {
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setColor(0xFF1E1E1E);
+        d.setCornerRadius(dp(c, 28));
+        d.setStroke(dp(c, 1), 0x33FFFFFF);
+        return d;
     }
 
-    /** Large Liquid Glass panel (settings glyph column, folder, picker). */
-    static android.graphics.drawable.Drawable glassPanel(Context c) {
-        return new LiquidGlass(dp(c, R_PANEL), 0x66262B33, false, false);
+    /** Large left-column glyph panel for the tvOS-style settings layout. */
+    static GradientDrawable glassPanel(Context c) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(0x55202020);
+        d.setCornerRadius(dp(c, 28));
+        d.setStroke(dp(c, 1), 0x33FFFFFF);
+        return d;
     }
 
-    /** Liquid Glass with a caller tint (theme dock band, countdown, menus). */
-    static LiquidGlass liquid(Context c, int tint, float radiusDp) {
-        return new LiquidGlass(dp(c, radiusDp), tint, false, false);
-    }
-
-    /** Ambient screen background for settings/wizard/text entry: deep
-     *  blue-black vertical wash with a faint top light, never flat black. */
-    static GradientDrawable screenBg() {
-        return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFF141922, 0xFF0B0E14, 0xFF05070B});
-    }
-
-    /** Legacy call sites: same shape, now Liquid Glass material.
-     *  A white fill means the selected state; anything else is a tint. */
-    static android.graphics.drawable.Drawable rounded(int fill, float radiusPx, int strokePx, int strokeColor) {
-        boolean selected = fill == 0xFFFFFFFF;
-        return new LiquidGlass(radiusPx, fill, selected, false);
+    static GradientDrawable rounded(int fill, float radiusPx, int strokePx, int strokeColor) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(radiusPx);
+        if (strokePx > 0) d.setStroke(strokePx, strokeColor);
+        return d;
     }
 }
