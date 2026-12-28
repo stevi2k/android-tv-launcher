@@ -32,7 +32,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -114,6 +113,11 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
     private RecyclerView folderRv;
     private TileAdapter folderAdapter;
     private TextView folderEmpty;
+    private TextView folderFocusTitle;
+    private GlassHighlight folderHighlight;
+    private final RectF folderHl = new RectF();
+    private ValueAnimator folderHlAnim;
+    private boolean folderHlPlaced;
     private int folderIdx;
     private boolean folderOpen;
 
@@ -166,6 +170,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
 
     private GlassHighlight highlight;
     private View glow;
+    private final List<View> glassViews = new ArrayList<>();
     private GradientDrawable glowBg;
     // Theme (Settings > Themes): dock-band view, seasonal decoration overlay, and the theme buildUi used.
     private View bandView;
@@ -258,6 +263,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         // the foreground service does not keep ~14 MB of banners plus the
         // wallpaper alive under Netflix. onResume reloads them.
         for (ImageView v : wpViews) if (v != null) v.setImageDrawable(null);
+        Glass.update(null, 0, 0);
         for (TileAdapter ad : new TileAdapter[]{dockAdapter, gridAdapter}) {
             if (ad != null) for (AppRepo.App a : ad.apps) a.banner = null;
         }
@@ -285,6 +291,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
                 } else if (!wallpapers.isEmpty()) {
                     wpViews[0].setImageBitmap(loadWallpaper(wallpapers.get(wpIdx % wallpapers.size())));
                 }
+                refreshGlass();
             }
         }
         refreshProfilesIfChanged();
@@ -545,9 +552,9 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         int dockCardH = dockCardW * 9 / 16;
         int gridCell = (W - 2 * side + gap) / COLS, gridCardW = gridCell - gap;
         int gridCardH = gridCardW * 9 / 16;
-        int bandH = dockCardH + dp(28), bandBottom = dp(26);
+        int bandH = dockCardH + dp(32), bandBottom = dp(24);
         bandTop = H - bandBottom - bandH;
-        rowH = gridCardH + dp(42);
+        rowH = gridCardH + dp(40);
         gridTop = H + dp(56);
 
         currentTheme = Themes.current(this);
@@ -581,6 +588,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             root.addView(scrim, new FrameLayout.LayoutParams(-1, -1));
         }
 
+        refreshGlass();
+
         content = new FrameLayout(this);
         content.setClipChildren(false);
         content.setClipToPadding(false);
@@ -602,7 +611,9 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         // dock band, tinted by the current theme
         View band = new View(this);
         bandView = band;
-        band.setBackground(Ui.rounded(useWallpaper ? (0x8C000000 | Themes.bandRgb(currentTheme)) : (0xFF000000 | Themes.bandRgb(currentTheme)), dp(28), dp(1), 0x14FFFFFF));
+        glassViews.clear();
+        styleBand(currentTheme);
+        glassViews.add(band);
         content.addView(band, at(W - 2 * side, bandH, side, bandTop));
 
         // the single glass highlight (below tiles and pills)
@@ -627,8 +638,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         tl.addView(date, dlp);
         // Christmas only: a small box under the date counting down to Christmas Day.
         countdownView = Ui.text(this, 500, 16, 0xFFFFFFFF);
-        countdownView.setBackground(Ui.rounded(0xCC1B3A26, dp(16), dp(1), 0x33FFFFFF));
-        countdownView.setPadding(dp(14), dp(6), dp(14), dp(6));
+        glass(countdownView, dp(16), 0xCC1B3A26, 0xFF1B3A26);
+        countdownView.setPadding(dp(16), dp(8), dp(16), dp(8));
         LinearLayout.LayoutParams cdlp = new LinearLayout.LayoutParams(-2, -2);
         cdlp.topMargin = dp(10);
         tl.addView(countdownView, cdlp);
@@ -645,8 +656,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         pills[3] = pill(R.drawable.ic_profile, profiles.isEmpty() ? "Add a user" : profiles.get(profileIdx).name);
         profileLabel = (TextView) ((ViewGroup) pills[3]).getChildAt(1);
         for (int i = 0; i < PILLS; i++) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(40));
-            if (i > 0) lp.leftMargin = dp(10);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(44));
+            if (i > 0) lp.leftMargin = dp(8);
             pillRow.addView(pills[i], lp);
         }
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
@@ -668,8 +679,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             LinearLayout sp = new LinearLayout(this);
             sp.setOrientation(LinearLayout.HORIZONTAL);
             sp.setGravity(Gravity.CENTER_VERTICAL);
-            sp.setBackground(Ui.rounded(0x33000000, dp(16), dp(1), 0x1FFFFFFF));
-            sp.setPadding(dp(12), 0, dp(14), 0);
+            glass(sp, dp(16), 0x66000000, 0xFF1C1C1E);
+            sp.setPadding(dp(12), 0, dp(16), 0);
             ImageView logo = new ImageView(this);
             logo.setImageResource(logos[i]);
             sp.addView(logo, new LinearLayout.LayoutParams(dp(20), dp(20)));
@@ -684,7 +695,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             showCount(i, prefs.getString("count_" + SOCIAL_KEYS[i], null));
         }
         FrameLayout.LayoutParams clp2 = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
-        clp2.topMargin = dp(36 + 36 + 2);
+        clp2.topMargin = dp(36 + 44);
         clp2.rightMargin = side;
         content.addView(counters, clp2);
 
@@ -725,10 +736,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
     private void applyTheme(int theme) {
         currentTheme = theme;
         if (root != null) root.setBackgroundColor(Themes.background(theme));
-        if (bandView != null) {
-            boolean useWallpaper = getResources().getBoolean(R.bool.use_wallpaper);
-            bandView.setBackground(Ui.rounded(useWallpaper ? (0x8C000000 | Themes.bandRgb(theme)) : (0xFF000000 | Themes.bandRgb(theme)), dp(28), dp(1), 0x14FFFFFF));
-        }
+        if (bandView != null) styleBand(theme);
         updateCountdown();
         // Theme wallpaper: a theme brings its own photo and pauses rotation;
         // Default hands the screen back to the user's photo rotation.
@@ -752,6 +760,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
                     wpViews[0].setImageDrawable(null);
                 }
             }
+            refreshGlass();
         }
         if (decorView != null) {
             decorView.stop();
@@ -759,6 +768,27 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             if (theme != Themes.CHRISTMAS) decorView.setFocusRect(null);
             decorView.start();
         }
+    }
+
+    /** Re-blur the front wallpaper once and redraw the glass surfaces that sample it. */
+    private void refreshGlass() {
+        ImageView v = wpViews[wpFront];
+        android.graphics.Bitmap b = v != null && v.getDrawable() instanceof android.graphics.drawable.BitmapDrawable
+                ? ((android.graphics.drawable.BitmapDrawable) v.getDrawable()).getBitmap() : null;
+        Glass.update(b, W, H);
+        for (View g : glassViews) g.invalidate();
+        if (pickerOverlay != null) pickerOverlay.invalidate();
+        if (folderOverlay != null) folderOverlay.invalidate();
+    }
+
+    private void styleBand(int theme) {
+        bandView.setBackground(Glass.surface(bandView, dp(24), 0x66000000 | Themes.bandRgb(theme),
+                0xFF000000 | Themes.bandRgb(theme)));
+    }
+
+    private void glass(View v, float radius, int tint, int fallback) {
+        v.setBackground(Glass.surface(v, radius, tint, fallback));
+        glassViews.add(v);
     }
 
     private FrameLayout.LayoutParams at(int w, int h, int x, int y) {
@@ -786,8 +816,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.HORIZONTAL);
         p.setGravity(Gravity.CENTER_VERTICAL);
-        p.setBackground(Ui.rounded(0x2EFFFFFF, dp(20), dp(1), 0x33FFFFFF));
-        int padH = label == null ? dp(9) : dp(14);
+        glass(p, dp(22), 0x66000000, 0xFF2C2C2E);
+        int padH = label == null ? dp(12) : dp(16);
         p.setPadding(padH, 0, padH, 0);
         p.setAlpha(0.8f);
         ImageView iv = new ImageView(this);
@@ -841,7 +871,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
     /** Full-screen "Who's watching?" overlay, shown on a fresh start and from the profile pill. */
     private void buildPicker() {
         pickerOverlay = new FrameLayout(this);
-        pickerOverlay.setBackgroundColor(0xD8000000);
+        pickerOverlay.setBackground(Glass.surface(pickerOverlay, 0, 0x8C000000, 0xF2000000));
         pickerOverlay.setVisibility(View.GONE);
 
         LinearLayout panel = new LinearLayout(this);
@@ -956,6 +986,11 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             boolean f = i == pickerIdx;
             card.animate().scaleX(f ? 1.12f : 1f).scaleY(f ? 1.12f : 1f).setDuration(200).start();
             card.animate().alpha(f ? 1f : 0.65f).setDuration(200).start();
+            GradientDrawable ring = new GradientDrawable();
+            ring.setShape(GradientDrawable.OVAL);
+            ring.setColor(0);
+            ring.setStroke(dp(2.5f), 0xFFFFFFFF);
+            ((ViewGroup) card).getChildAt(0).setForeground(f ? ring : null);
         }
     }
 
@@ -1186,6 +1221,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         findWallpapers();
         if (wallpapers.isEmpty()) {
             for (ImageView v : wpViews) v.setImageDrawable(null);
+            refreshGlass();
             return;
         }
         int at = added != null ? wallpapers.indexOf(added) : wallpapers.indexOf(current);
@@ -1265,7 +1301,10 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
                 ImageView front = wpViews[wpFront], back = wpViews[1 - wpFront];
                 back.setImageBitmap(bmp);
                 back.animate().alpha(1f).setDuration(2000).start();
-                front.animate().alpha(0f).setDuration(2000).withEndAction(() -> front.setImageDrawable(null)).start();
+                front.animate().alpha(0f).setDuration(2000).withEndAction(() -> {
+                    front.setImageDrawable(null);
+                    refreshGlass();
+                }).start();
                 wpFront = 1 - wpFront;
                 scheduleWallpaper();
             });
@@ -1343,6 +1382,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             else return true;
             folderAdapter.setFocused(folderRv, folderIdx);
             folderRv.scrollToPosition(folderIdx);
+            updateFolderFocusTitle();
+            folderRv.post(() -> placeFolderHighlight(true));
             return true;
         }
         if (inputs.isOpen()) {
@@ -1556,8 +1597,13 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
 
     private void buildFolder(int cellW, int cardW, int cardH) {
         folderOverlay = new FrameLayout(this);
-        folderOverlay.setBackgroundColor(0xFF000000);
+        // Dim scrim + a visible glass panel: full-screen frost alone read as
+        // no UI at all over the wallpaper (Steve, Dec 27).
+        folderOverlay.setBackgroundColor(0xB8000000);
         folderOverlay.setVisibility(View.GONE);
+        View folderPanel = new View(this);
+        folderPanel.setBackground(Glass.surface(folderPanel, dp(24), 0x8C000000, 0xFF1C1C1E));
+        folderOverlay.addView(folderPanel, at(W - dp(48), H - dp(48), dp(24), dp(24)));
 
         TextView title = Ui.text(this, 600, 30, 0xFFFFFFFF);
         title.setText("Hidden");
@@ -1572,23 +1618,83 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         folderEmpty.setSingleLine(false);
         folderOverlay.addView(folderEmpty, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 
+        folderFocusTitle = Ui.text(this, 600, 22, 0xFFFFFFFF);
+        folderOverlay.addView(folderFocusTitle, at(-2, -2, side, dp(112)));
+
         folderAdapter = new TileAdapter(cellW, cardW, cardH, rowH - cardH, true);
         folderRv = recycler(new GridLayoutManager(this, COLS), folderAdapter);
         folderOverlay.addView(folderRv, at(cellW * COLS, rowH, side - (cellW - cardW) / 2, dp(150)));
+        // Same white focus ring as home, above the folder grid (the home
+        // highlight sits under this overlay, so Hidden had no ring at all).
+        folderHighlight = new GlassHighlight(this);
+        folderHighlight.setAlpha(0f);
+        folderOverlay.addView(folderHighlight, new FrameLayout.LayoutParams(-1, -1));
         root.addView(folderOverlay, new FrameLayout.LayoutParams(-1, -1));
     }
 
     private void openFolder() {
         folderOpen = true;
         folderIdx = 0;
+        folderHlPlaced = false;
+        if (folderHighlight != null) folderHighlight.setAlpha(0f);
         refreshFolder();
         folderOverlay.setVisibility(View.VISIBLE);
         folderOverlay.bringToFront();
     }
 
     private void closeFolder() {
+        if (folderHlAnim != null) folderHlAnim.cancel();
+        if (folderHighlight != null) folderHighlight.setAlpha(0f);
+        folderHlPlaced = false;
         folderOverlay.setVisibility(View.GONE);
         folderOpen = false;
+    }
+
+    private void updateFolderFocusTitle() {
+        if (folderFocusTitle == null) return;
+        String label = folderIdx >= 0 && folderIdx < folderAdapter.apps.size()
+                ? folderAdapter.apps.get(folderIdx).label : "";
+        if (!label.equals(folderFocusTitle.getText().toString())) {
+            folderFocusTitle.animate().alpha(0f).setDuration(90).withEndAction(() -> {
+                folderFocusTitle.setText(label);
+                folderFocusTitle.animate().alpha(1f).setDuration(200).start();
+            }).start();
+        }
+    }
+
+    /** Move the white ring to the focused Hidden tile, animated like home. */
+    private void placeFolderHighlight(boolean animate) {
+        if (!folderOpen || folderHighlight == null) return;
+        RecyclerView.ViewHolder vh = folderRv.findViewHolderForAdapterPosition(folderIdx);
+        if (vh == null) {
+            folderRv.postDelayed(() -> placeFolderHighlight(animate), 60);
+            return;
+        }
+        View card = vh.itemView.findViewById(R.id.card);
+        float cx = folderRv.getLeft() + vh.itemView.getLeft() + card.getLeft() + card.getWidth() / 2f;
+        float cy = folderRv.getTop() + vh.itemView.getTop() + card.getTop() + card.getHeight() / 2f;
+        float hw = card.getWidth() * TileAdapter.FOCUS_SCALE / 2f;
+        float hh = card.getHeight() * TileAdapter.FOCUS_SCALE / 2f;
+        RectF to = new RectF(cx - hw, cy - hh, cx + hw, cy + hh);
+        if (folderHlAnim != null) folderHlAnim.cancel();
+        if (!animate || !folderHlPlaced) {
+            folderHl.set(to);
+            folderHighlight.set(folderHl, dp(13), true);
+            folderHighlight.animate().alpha(1f).setDuration(200).start();
+            folderHlPlaced = true;
+            return;
+        }
+        final RectF from = new RectF(folderHl);
+        folderHlAnim = ValueAnimator.ofFloat(0f, 1f);
+        folderHlAnim.setDuration(240);
+        folderHlAnim.setInterpolator(new DecelerateInterpolator(2f));
+        folderHlAnim.addUpdateListener(va -> {
+            float t = (float) va.getAnimatedValue();
+            folderHl.set(from.left + (to.left - from.left) * t, from.top + (to.top - from.top) * t,
+                    from.right + (to.right - from.right) * t, from.bottom + (to.bottom - from.bottom) * t);
+            folderHighlight.set(folderHl, dp(13), true);
+        });
+        folderHlAnim.start();
     }
 
     private void refreshFolder() {
@@ -1612,6 +1718,13 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
                 folderRv.setLayoutParams(lp);
                 folderIdx = Math.max(0, Math.min(folderIdx, list.size() - 1));
                 folderAdapter.setFocused(folderRv, list.isEmpty() ? -1 : folderIdx);
+                updateFolderFocusTitle();
+                if (list.isEmpty()) {
+                    if (folderHighlight != null) folderHighlight.setAlpha(0f);
+                    folderHlPlaced = false;
+                } else {
+                    folderRv.post(() -> placeFolderHighlight(false));
+                }
             });
         });
     }
@@ -1625,8 +1738,9 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
 
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackground(Ui.rounded(0xFF1E1E21, dp(20), dp(1), 0x33FFFFFF));
-        panel.setPadding(dp(28), dp(24), dp(28), dp(24));
+        panel.setBackground(Ui.rounded(0xFF1E1E21, dp(16), dp(1), 0x33FFFFFF));
+        panel.setElevation(dp(16));
+        panel.setPadding(dp(24), dp(24), dp(24), dp(24));
         editMenuTitle = Ui.text(this, 600, 22, 0xFFFFFFFF);
         panel.addView(editMenuTitle);
         editMenuList = new LinearLayout(this);
@@ -1677,10 +1791,11 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         for (String label : labels) {
             TextView item = Ui.text(this, 500, 18, 0xFFFFFFFF);
             item.setText(label);
-            item.setAlpha(0.55f);
-            item.setPadding(dp(14), dp(8), dp(14), dp(8));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.topMargin = dp(10);
+            item.setAlpha(0.8f);
+            item.setPadding(dp(16), dp(12), dp(16), dp(12));
+            item.setMinWidth(dp(240));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = dp(8);
             editMenuList.addView(item, lp);
             editMenuItems.add(item);
         }
@@ -1697,9 +1812,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             boolean f = i == editMenuIdx;
             // Selected row gets a real blue background, not just scale/alpha:
             // scale alone was unreadable from the couch.
-            v.setBackground(f ? Ui.rounded(0xFF0A84FF, dp(10), 0, 0) : null);
-            v.animate().scaleX(f ? 1.05f : 1f).scaleY(f ? 1.05f : 1f).setDuration(150).start();
-            v.animate().alpha(f ? 1f : 0.55f).setDuration(150).start();
+            v.setBackground(Ui.row(this, f, 8));
+            v.animate().alpha(f ? 1f : 0.8f).setDuration(150).start();
         }
     }
 
@@ -1909,9 +2023,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             View p = pills[topIdx];
             float x = pillRow.getLeft() + p.getLeft(), y = pillRow.getTop() + p.getTop();
             if (p.getWidth() == 0) return null;
-            float o = dp(3);
-            hlRadius = p.getHeight() / 2f + o;
-            return new RectF(x - o, y - o, x + p.getWidth() + o, y + p.getHeight() + o);
+            hlRadius = p.getHeight() / 2f;
+            return new RectF(x, y, x + p.getWidth(), y + p.getHeight());
         }
         RecyclerView rv = zone == Zone.DOCK ? dockRv : gridRv;
         int pos = zone == Zone.DOCK ? dockIdx : gridIdx;
@@ -1920,9 +2033,9 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         View card = vh.itemView.findViewById(R.id.card);
         float cx = rv.getLeft() + vh.itemView.getLeft() + card.getLeft() + card.getWidth() / 2f;
         float cy = rv.getTop() + vh.itemView.getTop() + card.getTop() + card.getHeight() / 2f;
-        float hw = card.getWidth() * TileAdapter.FOCUS_SCALE / 2f + dp(5);
-        float hh = card.getHeight() * TileAdapter.FOCUS_SCALE / 2f + dp(5);
-        hlRadius = dp(15);
+        float hw = card.getWidth() * TileAdapter.FOCUS_SCALE / 2f;
+        float hh = card.getHeight() * TileAdapter.FOCUS_SCALE / 2f;
+        hlRadius = dp(13);
         return new RectF(cx - hw, cy - hh, cx + hw, cy + hh);
     }
 
@@ -1938,8 +2051,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
             return;
         }
         hlAnim = ValueAnimator.ofFloat(0f, 1f);
-        hlAnim.setDuration(340);
-        hlAnim.setInterpolator(new OvershootInterpolator(1.15f));
+        hlAnim.setDuration(240);
+        hlAnim.setInterpolator(new DecelerateInterpolator(2f));
         hlAnim.addUpdateListener(va -> {
             float t = (float) va.getAnimatedValue();
             hl.set(from.left + (to.left - from.left) * t, from.top + (to.top - from.top) * t,
@@ -1951,7 +2064,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
 
     private void placeHighlight(RectF r, float radius) {
         hlRadiusNow = radius;
-        highlight.set(r, radius);
+        highlight.set(r, radius, zone != Zone.TOP);
         // Christmas focus lights frame the same tile, in screen coordinates:
         // the highlight lives inside the scrolling content, so shift by its translation.
         if (decorView != null) {

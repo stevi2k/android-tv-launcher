@@ -91,8 +91,7 @@ public class WizardActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.BLACK);
-        int pad = Ui.dp(this, 16);
-        root.setPadding(pad, pad, pad, pad);
+        root.setPadding(Ui.dp(this, 48), Ui.dp(this, 32), Ui.dp(this, 48), Ui.dp(this, 24));
 
         titleView = Ui.text(this, 700, 32, Color.WHITE);
         subView = Ui.text(this, 400, 17, 0xCCFFFFFF);
@@ -200,13 +199,7 @@ public class WizardActivity extends Activity {
     }
 
     private GradientDrawable cardBg(boolean selected) {
-        // Apple TV Settings rows are full-width, not rounded pills: white
-        // when focused, transparent otherwise, with a thin divider feel
-        // from the row padding below.
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(selected ? 0xFFFFFFFF : 0x00000000);
-        d.setCornerRadius(0);
-        return d;
+        return Ui.row(this, selected, 12);
     }
 
     private int glyphFor(String text) {
@@ -275,7 +268,7 @@ public class WizardActivity extends Activity {
         for (int i = 0; i < itemViews.size(); i++) {
             boolean sel = i == selectedIdx;
             itemViews.get(i).setBackground(cardBg(sel));
-            if (i < titleViews.size()) titleViews.get(i).setTextColor(sel ? Color.BLACK : Color.WHITE);
+            if (i < titleViews.size()) titleViews.get(i).setTextColor(Color.WHITE);
             // Tint every icon in the row (main + trailing load/delete), except
             // a real app icon, which must keep its own colours.
             {
@@ -284,12 +277,12 @@ public class WizardActivity extends Activity {
                 for (int c = 0; c < card.getChildCount(); c++) {
                     View ch = card.getChildAt(c);
                     if (ch instanceof ImageView && !(isApp && ch == iconViews.get(i))) {
-                        ((ImageView) ch).setColorFilter(sel ? Color.BLACK : Color.WHITE);
+                        ((ImageView) ch).setColorFilter(Color.WHITE);
                     }
                 }
             }
-            if (i < descViews.size() && descViews.get(i) != null) descViews.get(i).setTextColor(sel ? 0x99000000 : 0x99FFFFFF);
-            if (i < chevronViews.size() && chevronViews.get(i) != null) chevronViews.get(i).setTextColor(sel ? Color.BLACK : Color.WHITE);
+            if (i < descViews.size() && descViews.get(i) != null) descViews.get(i).setTextColor(sel ? 0xE6FFFFFF : 0x99FFFFFF);
+            if (i < chevronViews.size() && chevronViews.get(i) != null) chevronViews.get(i).setTextColor(Color.WHITE);
         }
         if (!itemViews.isEmpty()) {
             View v = itemViews.get(selectedIdx);
@@ -330,7 +323,7 @@ public class WizardActivity extends Activity {
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.HORIZONTAL);
             card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            card.setPadding(Ui.dp(this, 20), Ui.dp(this, 4), Ui.dp(this, 20), Ui.dp(this, 4));
+            card.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
             ImageView icon = new ImageView(this);
             android.graphics.drawable.Drawable rowIcon = it.appIcon;
             if (rowIcon == null && it.desc != null && it.desc.matches("[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+")) rowIcon = appIconFor(it.desc);
@@ -340,7 +333,7 @@ public class WizardActivity extends Activity {
             iconViews.add(icon);
             appIconFlags.add(rowIcon != null);
             card.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
-            TextView tv = Ui.text(this, 700, 18, Color.WHITE);
+            TextView tv = Ui.text(this, 500, 18, Color.WHITE);
             tv.setSingleLine(true);
             tv.setText(it.label);
             LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, -2, 1f);
@@ -393,6 +386,7 @@ public class WizardActivity extends Activity {
             card.setFocusable(false);
             card.setFocusableInTouchMode(false);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = Ui.dp(this, 4);
             card.setLayoutParams(lp);
             card.setOnClickListener(v -> it.run.run());
             list.addView(card);

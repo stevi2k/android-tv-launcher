@@ -6,7 +6,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -62,7 +61,7 @@ final class TileAdapter extends RecyclerView.Adapter<TileAdapter.Holder> {
         ImageView card = new ImageView(c);
         card.setId(R.id.card);
         card.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        final float radius = Ui.dp(c, 14);
+        final float radius = Ui.dp(c, 12);
         card.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View v, Outline o) {
@@ -93,6 +92,7 @@ final class TileAdapter extends RecyclerView.Adapter<TileAdapter.Holder> {
         boolean f = pos == focused;
         h.card.setScaleX(f ? FOCUS_SCALE : 1f);
         h.card.setScaleY(f ? FOCUS_SCALE : 1f);
+        h.card.setTranslationZ(f ? Ui.dp(h.card.getContext(), 12) : 0);
         h.label.setAlpha(f && labels ? 1f : 0f);
     }
 
@@ -115,8 +115,9 @@ final class TileAdapter extends RecyclerView.Adapter<TileAdapter.Holder> {
         if (!(vh instanceof Holder)) return;
         Holder h = (Holder) vh;
         float s = on ? FOCUS_SCALE : 1f;
-        h.card.animate().scaleX(s).scaleY(s).setDuration(220)
-                .setInterpolator(new DecelerateInterpolator(1.6f)).start();
+        h.card.animate().scaleX(s).scaleY(s)
+                .translationZ(on ? Ui.dp(h.card.getContext(), 12) : 0).setDuration(220)
+                .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start();
         h.label.animate().alpha(on && labels ? 1f : 0f).setDuration(on ? 220 : 120).start();
     }
 }

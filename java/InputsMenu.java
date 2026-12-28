@@ -35,8 +35,8 @@ final class InputsMenu {
     InputsMenu(Context c) {
         this.c = c;
         panel = new FrameLayout(c);
-        panel.setBackground(Ui.rounded(0xEB1C1C1E, Ui.dp(c, 16), Ui.dp(c, 1), 0x24FFFFFF));
-        panel.setPadding(Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6));
+        panel.setBackground(Ui.rounded(0xFF1C1C1E, Ui.dp(c, 16), Ui.dp(c, 1), 0x24FFFFFF));
+        panel.setPadding(Ui.dp(c, 8), Ui.dp(c, 8), Ui.dp(c, 8), Ui.dp(c, 8));
         panel.setElevation(Ui.dp(c, 12));
         panel.setVisibility(View.GONE);
         list = new LinearLayout(c);
@@ -56,8 +56,8 @@ final class InputsMenu {
             TextView t = Ui.text(c, 400, 16, it.connected ? 0xFFFFFFFF : 0x99FFFFFF);
             t.setText(it.label);
             t.setGravity(Gravity.CENTER_VERTICAL);
-            t.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), 0);
-            list.addView(t, new LinearLayout.LayoutParams(Ui.dp(c, 210), Ui.dp(c, 44)));
+            t.setPadding(Ui.dp(c, 16), 0, Ui.dp(c, 16), 0);
+            list.addView(t, new LinearLayout.LayoutParams(Ui.dp(c, 210), Ui.dp(c, 48)));
             rows.add(t);
         }
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
@@ -91,7 +91,7 @@ final class InputsMenu {
 
     private void paint() {
         for (int i = 0; i < rows.size(); i++) {
-            rows.get(i).setBackground(i == sel ? Ui.rounded(0x2EFFFFFF, Ui.dp(c, 11), Ui.dp(c, 1), 0x40FFFFFF) : null);
+            rows.get(i).setBackground(Ui.row(c, i == sel, 8));
         }
     }
 

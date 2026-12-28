@@ -65,7 +65,7 @@ public class TextEntryActivity extends Activity {
         edit.setTextSize(TypedValue.COMPLEX_UNIT_PX, 20 * Ui.scale(this));
         edit.setTextColor(Color.WHITE);
         edit.setHintTextColor(0x99FFFFFF);
-        edit.setBackground(Ui.rounded(0xFF1C1C1E, Ui.dp(this, 18), Ui.dp(this, 1), 0x33FFFFFF));
+        edit.setBackground(Ui.rounded(0xFF1C1C1E, Ui.dp(this, 8), Ui.dp(this, 2), 0xFFFFFFFF));
         edit.setPadding(Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 16));
         edit.setOnEditorActionListener((v, actionId, ev) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {

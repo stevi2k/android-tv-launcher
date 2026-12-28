@@ -240,8 +240,8 @@ public class FirstLaunchActivity extends Activity {
         for (int i = 0; i < itemViews.size(); i++) {
             boolean sel = i == selectedIdx;
             itemViews.get(i).setBackground(cardBg(sel));
-            if (i < titleViews.size()) titleViews.get(i).setTextColor(sel ? Color.BLACK : Color.WHITE);
-            if (i < descViews.size() && descViews.get(i) != null) descViews.get(i).setTextColor(sel ? 0xCC000000 : 0xCCFFFFFF);
+            if (i < titleViews.size()) titleViews.get(i).setTextColor(Color.WHITE);
+            if (i < descViews.size() && descViews.get(i) != null) descViews.get(i).setTextColor(sel ? 0xFFFFFFFF : 0xCCFFFFFF);
         }
         if (!itemViews.isEmpty()) {
             View v = itemViews.get(selectedIdx);

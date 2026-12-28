@@ -56,19 +56,19 @@ final class Ui {
         return t;
     }
 
-    /** Liquid Glass, Lumen-style, without live blur: a translucent tint plus a
-     *  rim-light stroke, never a backdrop blur. Live blur on a TV GPU halves
-     *  the frame rate while focus moves; tint + rim reads as glass and costs
-     *  nothing per frame. Selected = white pill with dark text, as on tvOS. */
-    static GradientDrawable glass(Context c, boolean selected) {
+    /** A list row or button: focused = solid lifted surface with a white ring, never a white fill. */
+    static GradientDrawable row(Context c, boolean selected, float radius) {
         GradientDrawable d = new GradientDrawable();
-        if (selected) {
-            d.setColor(0xFFFFFFFF);
-        } else {
-            d.setColor(0x55202020);
-        }
-        d.setCornerRadius(dp(c, 26));
-        d.setStroke(dp(c, 1), selected ? 0xFFFFFFFF : 0x33FFFFFF);
+        d.setColor(selected ? 0xFF48484C : 0x00000000);
+        d.setCornerRadius(dp(c, radius));
+        if (selected) d.setStroke(dp(c, 2.5f), 0xFFFFFFFF);
+        return d;
+    }
+
+    /** Card rows in first-launch setup: solid at rest, lifted and ringed when focused. */
+    static GradientDrawable glass(Context c, boolean selected) {
+        GradientDrawable d = row(c, selected, 12);
+        if (!selected) d.setColor(0xFF1C1C1E);
         return d;
     }
 

@@ -77,8 +77,8 @@ final class PairingPrompt {
 
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.rounded(0xF21C1C1E, Ui.dp(c, 22), Ui.dp(c, 1), 0x24FFFFFF));
-        card.setPadding(Ui.dp(c, 30), Ui.dp(c, 26), Ui.dp(c, 30), Ui.dp(c, 24));
+        card.setBackground(Ui.rounded(0xFF1C1C1E, Ui.dp(c, 16), Ui.dp(c, 1), 0x24FFFFFF));
+        card.setPadding(Ui.dp(c, 32), Ui.dp(c, 24), Ui.dp(c, 32), Ui.dp(c, 24));
 
         TextView title = Ui.text(c, 600, 22, 0xFFFFFFFF);
         title.setText("Allow this phone to control the TV?");
@@ -102,9 +102,9 @@ final class PairingPrompt {
             buttons[i] = Ui.text(c, 500, 17, 0xFFFFFFFF);
             buttons[i].setText(labels[i]);
             buttons[i].setGravity(Gravity.CENTER);
-            buttons[i].setPadding(Ui.dp(c, 22), 0, Ui.dp(c, 22), 0);
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, Ui.dp(c, 46));
-            if (i > 0) blp.leftMargin = Ui.dp(c, 10);
+            buttons[i].setPadding(Ui.dp(c, 24), 0, Ui.dp(c, 24), 0);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, Ui.dp(c, 48));
+            if (i > 0) blp.leftMargin = Ui.dp(c, 8);
             row.addView(buttons[i], blp);
         }
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
@@ -141,9 +141,9 @@ final class PairingPrompt {
         focus = i;
         for (int k = 0; k < 2; k++) {
             boolean on = k == i;
-            buttons[k].setBackground(on ? Ui.rounded(0xFFFFFFFF, Ui.dp(c, 12), 0, 0)
-                    : Ui.rounded(0x26FFFFFF, Ui.dp(c, 12), 0, 0));
-            buttons[k].setTextColor(on ? 0xFF000000 : 0xFFFFFFFF);
+            android.graphics.drawable.GradientDrawable d = Ui.row(c, on, 8);
+            if (!on) d.setColor(0xFF2C2C2E);
+            buttons[k].setBackground(d);
         }
     }
 }
