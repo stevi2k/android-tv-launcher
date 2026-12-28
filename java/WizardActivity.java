@@ -90,7 +90,7 @@ public class WizardActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackground(Ui.screenBg());
         int pad = Ui.dp(this, 16);
         root.setPadding(pad, pad, pad, pad);
 
@@ -199,14 +199,11 @@ public class WizardActivity extends Activity {
         return super.dispatchKeyEvent(e);
     }
 
-    private GradientDrawable cardBg(boolean selected) {
-        // Apple TV Settings rows are full-width, not rounded pills: white
-        // when focused, transparent otherwise, with a thin divider feel
-        // from the row padding below.
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(selected ? 0xFFFFFFFF : 0x00000000);
-        d.setCornerRadius(0);
-        return d;
+    private android.graphics.drawable.Drawable cardBg(boolean selected) {
+        // Liquid Glass settings rows: white glass when focused, a faint
+        // glass wash otherwise, 16-unit corners (design spec controls).
+        return selected ? Ui.glass(this, true)
+                : new LiquidGlass(Ui.dp(this, Ui.R_CONTROL), Ui.TINT_ROW, false, false);
     }
 
     private int glyphFor(String text) {

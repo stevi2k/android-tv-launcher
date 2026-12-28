@@ -38,7 +38,7 @@ public class TextEntryActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackground(Ui.screenBg());
         int pad = Ui.dp(this, 24);
         root.setPadding(pad, pad, pad, pad);
 

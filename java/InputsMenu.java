@@ -35,7 +35,7 @@ final class InputsMenu {
     InputsMenu(Context c) {
         this.c = c;
         panel = new FrameLayout(c);
-        panel.setBackground(Ui.rounded(0xEB1C1C1E, Ui.dp(c, 16), Ui.dp(c, 1), 0x24FFFFFF));
+        panel.setBackground(Ui.liquid(c, Ui.TINT_PANEL, Ui.R_CARD));
         panel.setPadding(Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6));
         panel.setElevation(Ui.dp(c, 12));
         panel.setVisibility(View.GONE);
@@ -91,7 +91,8 @@ final class InputsMenu {
 
     private void paint() {
         for (int i = 0; i < rows.size(); i++) {
-            rows.get(i).setBackground(i == sel ? Ui.rounded(0x2EFFFFFF, Ui.dp(c, 11), Ui.dp(c, 1), 0x40FFFFFF) : null);
+            rows.get(i).setBackground(i == sel ? Ui.glass(c, true) : null);
+            rows.get(i).setTextColor(i == sel ? 0xFF000000 : (items.get(i).connected ? 0xFFFFFFFF : 0x99FFFFFF));
         }
     }
 

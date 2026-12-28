@@ -602,7 +602,9 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         // dock band, tinted by the current theme
         View band = new View(this);
         bandView = band;
-        band.setBackground(Ui.rounded(useWallpaper ? (0x8C000000 | Themes.bandRgb(currentTheme)) : (0xFF000000 | Themes.bandRgb(currentTheme)), dp(28), dp(1), 0x14FFFFFF));
+        band.setBackground(Ui.liquid(this, useWallpaper ? (0x73000000 | Themes.bandRgb(currentTheme)) : (0xF2000000 | Themes.bandRgb(currentTheme)), Ui.R_PANEL)
+                .withBackdrop((float) side / W, (float) bandTop / H, (float) (W - side) / W, (float) (bandTop + bandH) / H));
+        band.setElevation(dp(16));
         content.addView(band, at(W - 2 * side, bandH, side, bandTop));
 
         // the single glass highlight (below tiles and pills)
@@ -727,7 +729,8 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         if (root != null) root.setBackgroundColor(Themes.background(theme));
         if (bandView != null) {
             boolean useWallpaper = getResources().getBoolean(R.bool.use_wallpaper);
-            bandView.setBackground(Ui.rounded(useWallpaper ? (0x8C000000 | Themes.bandRgb(theme)) : (0xFF000000 | Themes.bandRgb(theme)), dp(28), dp(1), 0x14FFFFFF));
+            bandView.setBackground(Ui.liquid(this, useWallpaper ? (0x73000000 | Themes.bandRgb(theme)) : (0xF2000000 | Themes.bandRgb(theme)), Ui.R_PANEL)
+                    .withBackdrop((float) side / W, (float) bandTop / H, (float) (W - side) / W, (float) (bandTop + (bandView.getHeight() > 0 ? bandView.getHeight() : dp(120))) / H));
         }
         updateCountdown();
         // Theme wallpaper: a theme brings its own photo and pauses rotation;
@@ -841,7 +844,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
     /** Full-screen "Who's watching?" overlay, shown on a fresh start and from the profile pill. */
     private void buildPicker() {
         pickerOverlay = new FrameLayout(this);
-        pickerOverlay.setBackgroundColor(0xD8000000);
+        pickerOverlay.setBackgroundColor(0xCC0B0E14);
         pickerOverlay.setVisibility(View.GONE);
 
         LinearLayout panel = new LinearLayout(this);
@@ -1170,7 +1173,10 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
         o.inJustDecodeBounds = false;
         o.inSampleSize = sample;
         o.inPreferredConfig = android.graphics.Bitmap.Config.RGB_565;
-        return decode(src, o);
+        android.graphics.Bitmap bmp = decode(src, o);
+        GlassBackdrop.update(bmp);
+        if (bandView != null) bandView.postInvalidate();
+        return bmp;
     }
 
     private android.graphics.Bitmap decode(Object src, android.graphics.BitmapFactory.Options o) {
@@ -1556,7 +1562,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
 
     private void buildFolder(int cellW, int cardW, int cardH) {
         folderOverlay = new FrameLayout(this);
-        folderOverlay.setBackgroundColor(0xFF000000);
+        folderOverlay.setBackground(Ui.screenBg());
         folderOverlay.setVisibility(View.GONE);
 
         TextView title = Ui.text(this, 600, 30, 0xFFFFFFFF);
@@ -1620,7 +1626,7 @@ public class HomeActivity extends Activity implements Wallpapers.Listener {
 
     private void buildEditMenu() {
         editMenuOverlay = new FrameLayout(this);
-        editMenuOverlay.setBackgroundColor(0xB8000000);
+        editMenuOverlay.setBackgroundColor(0xA60B0E14);
         editMenuOverlay.setVisibility(View.GONE);
 
         LinearLayout panel = new LinearLayout(this);
